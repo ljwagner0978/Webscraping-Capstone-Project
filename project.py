@@ -81,7 +81,7 @@ print(agg_df.head(10))
 # Renaming column for better accuracy
 df_data = df_data.rename(columns = {"Time": "Time-Scraped"})
 
-# After transformations, data has new columns and bad data has been removed
+# After transformations, the primary dataset now has new columns and bad data has been removed
 print(df_data.info())
 
 df_data.to_csv("weather.csv", sep = ",", index=False)
