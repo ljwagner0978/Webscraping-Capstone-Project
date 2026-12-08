@@ -15,79 +15,100 @@ results = []
 condition = False
 
 try:
-    settings = ["popular", "capitals", "most", "some"]
-    for setting in settings:
-        dropdown = driver.find_element(By.NAME, "low")
-        wait = WebDriverWait(driver, 20)
-        Select(dropdown).select_by_value(setting)
-        button = driver.find_element(By.CSS_SELECTOR, "button.tad-weather-table-controls__update-button")
-        button.click()
-        wait.until(lambda d: d.execute_script("return document.readyState") == "complete")
-        weather = driver.find_elements(By.XPATH,'//table/tbody/tr')
+    wait = WebDriverWait(driver, 20)
+    categories = ["africa", "namerica", "samerica", "asia", "australasia", "europe", "worldwide"]
+    fixed_categories = ["Africa", "North America", "South America", "Asia", "Australia/Pacific", "Europe", "Worldwide"]
+    for category in categories:
+        dropdown = driver.find_element(By.NAME, "continent")
+        Select(dropdown).select_by_value(category)
+        if category == "asia":
+            settings = ["capitals", "popular", "most"]
+        else:
+            settings = ["capitals", "popular", "most", "some"]
+        for setting in settings:
+            dropdown2 = driver.find_element(By.NAME, "low")
+            Select(dropdown2).select_by_value(setting)
+            button = driver.find_element(By.CSS_SELECTOR, "button.tad-weather-table-controls__update-button")
+            button.click()
+            wait.until(lambda d: d.execute_script("return document.readyState") == "complete")
+            weather = driver.find_elements(By.XPATH,'//table/tbody/tr')
     
-        for cities in weather:
-            try: 
-                city_name = cities.find_element(By.CLASS_NAME, "tad-weather-table__city-cell").text
-                country_name = cities.find_element(By.CLASS_NAME, "tad-weather-table__country-cell").text
-                weather_data = cities.find_element(By.CLASS_NAME, "tad-weather-table__tooltip-wrapper").get_attribute('data-tooltip')
-                wind_speed = cities.find_element(By.CLASS_NAME, "tad-weather-table__wind-cell").text
-                time = cities.find_element(By.CLASS_NAME, "tad-weather-table__time-cell").text
-                if any(record.get("City") == city_name for record in results):
+            for cities in weather:
+                try: 
+                    city_name = cities.find_element(By.CLASS_NAME, "tad-weather-table__city-cell").text
+                    country_name = cities.find_element(By.CLASS_NAME, "tad-weather-table__country-cell").text
+                    temperature = cities.find_element(By.CLASS_NAME, "tad-weather-table__temperature-cell").text
+                    weather_data = cities.find_element(By.CLASS_NAME, "tad-weather-table__tooltip-wrapper").get_attribute('data-tooltip')
+                    wind_speed = cities.find_element(By.CLASS_NAME, "tad-weather-table__wind-cell").text
+                    time = cities.find_element(By.CLASS_NAME, "tad-weather-table__time-cell").text
+                    if any(record.get("City") == city_name for record in results):
+                        continue
+                    else:
+                        new_dict = {
+                            "City": city_name if city_name else np.nan,
+                            "Country": country_name if country_name else np.nan,
+                            "Temperature": temperature if temperature else np.nan,
+                            "Weather": weather_data if weather_data else np.nan,
+                            "Wind Speed": wind_speed if wind_speed else np.nan,
+                            "Time": time if time else np.nan,
+                            "Capital": "Yes" if setting == "capitals" else "No",
+                        }   
+                        results.append(new_dict)
+                except NoSuchElementException:
                     continue
-                else:
-                    new_dict = {
-                        "City": city_name if city_name else np.NA,
-                        "Country": country_name if country_name else np.NA,
-                        "Weather": weather_data if weather_data else np.NA,
-                        "Wind Speed": wind_speed if wind_speed else np.NA,
-                        "Time": time if time else np.NA
-                    }   
-                    results.append(new_dict)
-            except NoSuchElementException:
-                continue
+                
+        results_df = pd.DataFrame(results)
+        print(results_df)
+
+        clean_data = results_df.copy()
+        clean_data.drop_duplicates
+
+        # This is the dataset created from webscraping before cleaning, transformations, and aggregations
+        print(clean_data.info())
+        print(clean_data.head(10))
+
+        # Data cleaning
+
+        # Replacing invalid entries for windspeed, temperature, and weather
+        clean_data['Wind Speed'] = clean_data['Wind Speed'].replace(['?\nNot available', np.nan], "unknown")
+        clean_data['Temperature'] = clean_data['Temperature'].replace(['?', np.nan], "unknown")
+        clean_data['Temperature'] = clean_data['Temperature'].replace(['Â°F'], "°F")
+        clean_data['Weather'] = clean_data['Weather'].replace(['?', np.nan, '', ' '], "unknown")
+        
+
+        # Subsetting to remove Cities without names and valid weather
+        valid_cities_data = clean_data[clean_data['City'] != "Not Available"]
+        df_data = valid_cities_data[valid_cities_data['Weather'] != "unknown"]
+
+        # Adding Year-Week value to better capture date data
+        df_data['Year/Week'] = datetime.now().strftime('%Y-w%V')
+
+        # Creating Weather Aggregate dataset
+        df_data['Weather-Simplified'] = df_data['Weather'].str.split(".").str[0]
+        agg_df= df_data.groupby(['Weather-Simplified']).agg({'City': 'count'})
+
+        # Showing the 10 most frequent current weather patterns across the dataset
+        agg_df.sort_values(by='Weather-Simplified',ascending=False)
+        print(agg_df.head(10))
+
+        # Renaming column for better accuracy
+        df_data = df_data.rename(columns = {"Time": "Time-Scraped"})
+        
+        # Adding region variable to dataset by using the "fixed categories" list
+        x = categories.index(category)
+        df_data['Region'] = fixed_categories[x]
+
+        # After transformations, the primary dataset now has new columns and bad data has been removed
+        print(df_data.info())
+    
+        # Creating new column for SQL usage
+        df_data['Day'] = df_data['Time-Scraped'].str.split(" ").str[0]
+
+        df_data.to_csv(f"weather-{category}.csv", sep = ",", index=False)
            
 except Exception as e:
-    print(f"{e.__name__ } - {e}")
+    print(f"{e}")
 
-results_df = pd.DataFrame(results)
-print(results_df)
-
-clean_data = results_df.copy()
-clean_data.drop_duplicates
-
-# This is the dataset created from webscraping before cleaning, transformations, and aggregations
-print(clean_data.info())
-print(clean_data.head(10))
-
-# Data cleaning
-
-# Removing invalid entries for windspeed
-clean_data['Wind Speed'] = clean_data['Wind Speed'].replace(['?\nNot available'], "unknown")
-
-# Subsetting to remove Cities without names
-df_data = clean_data[clean_data['City'] != "Not Available"]
-
-# Adding Year-Week value to better capture date data
-df_data['Year/Week'] = datetime.now().strftime('%Y-w%V')
-
-# Creating Weather Aggregate dataset
-df_data['Weather-Simplified'] = df_data['Weather'].str.split(".").str[0]
-agg_df= df_data.groupby(['Weather-Simplified']).agg({'City': 'count'})
-
-# Showing the 10 most frequent current weather patterns across the dataset
-agg_df.sort_values(by='Weather-Simplified',ascending=False)
-print(agg_df.head(10))
-
-# Renaming column for better accuracy
-df_data = df_data.rename(columns = {"Time": "Time-Scraped"})
-
-# After transformations, the primary dataset now has new columns and bad data has been removed
-print(df_data.info())
-
-df_data.to_csv("weather.csv", sep = ",", index=False)
-
-# Creating new column for SQL usage
-df_data['Day'] = df_data['Time-Scraped'].str.split(" ").str[0]
 
 # Creating SQL database
 
@@ -97,7 +118,29 @@ with sqlite3.connect("weather.db") as conn:
     
     conn.execute("PRAGMA foreign_keys = 1")
     cursor = conn.cursor()
+    
+    
+    africa_data = pd.read_csv('weather-africa.csv')
+    africa_data.to_sql(name='africa_cities', con=conn, if_exists='replace', index=False)
+    
+    namerica_data = pd.read_csv('weather-namerica.csv')
+    namerica_data.to_sql(name='na_cities', con=conn, if_exists='replace', index=False)
+    
+    samerica_data = pd.read_csv('weather-samerica.csv')
+    samerica_data.to_sql(name='sa_cities', con=conn, if_exists='replace', index=False)
+    
+    asia_data = pd.read_csv('weather-asia.csv')
+    asia_data.to_sql(name='asia_cities', con=conn, if_exists='replace', index=False)
+    
+    australasia_data = pd.read_csv('weather-australasia.csv')
+    australasia_data.to_sql(name='aus_pacific_cities', con=conn, if_exists='replace', index=False)
+    
+    europe_data = pd.read_csv('weather-europe.csv')
+    europe_data.to_sql(name='europe_cities', con=conn, if_exists='replace', index=False)
 
+    worldwide_data = pd.read_csv('weather-worldwide.csv')
+    worldwide_data.to_sql(name='worldwide_cities', con=conn, if_exists='replace', index=False)
+    
     def add_country(cursor, name):
         try:
             cursor.execute("INSERT INTO countries (country_name) VALUES (?)", (name,))
@@ -206,7 +249,7 @@ with sqlite3.connect("weather.db") as conn:
         
         cursor.execute("SELECT p.city_name FROM cities p INNER JOIN countries c ON p.country_id=c.country_id WHERE c.country_name = 'USA'")
         result = cursor.fetchall()
-        print("\nCities in United States:")
+        print("\nCities in the United States:")
         for row in result:
             print(row[0])
 
