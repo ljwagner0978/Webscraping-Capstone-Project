@@ -61,7 +61,7 @@ try:
         print(results_df)
 
         clean_data = results_df.copy()
-        clean_data.drop_duplicates
+        clean_data = clean_data.drop_duplicates()
 
         # This is the dataset created from webscraping before cleaning, transformations, and aggregations
         print(clean_data.info())
@@ -86,17 +86,18 @@ try:
         # Creating Weather Aggregate dataset
         df_data['Weather-Simplified'] = df_data['Weather'].str.split(".").str[0]
         agg_df= df_data.groupby(['Weather-Simplified']).agg({'City': 'count'})
-
-        # Showing the 10 most frequent current weather patterns across the dataset
-        agg_df.sort_values(by='Weather-Simplified',ascending=False)
-        print(agg_df.head(10))
-
-        # Renaming column for better accuracy
-        df_data = df_data.rename(columns = {"Time": "Time-Scraped"})
         
         # Adding region variable to dataset by using the "fixed categories" list
         x = categories.index(category)
         df_data['Region'] = fixed_categories[x]
+
+        # Showing the 10 most frequent current weather patterns across the dataset
+        agg_df = agg_df.sort_values(by='City',ascending=False)
+        print(f"\nMost common weather patterns in {fixed_categories[x]}")
+        print(agg_df.head(10))
+
+        # Renaming column for better accuracy
+        df_data = df_data.rename(columns = {"Time": "Time-Scraped"})
 
         # After transformations, the primary dataset now has new columns and bad data has been removed
         print(df_data.info())
