@@ -51,4 +51,3 @@ Running dashboard_app.py should produce a dashboard in your browser that resembl
 The main purpose of this dashboard is to comprehensively show weather trends by region and to provide weather stats by country for each city.
 
 Thanks for reading!
-```This is a Read ME file.
