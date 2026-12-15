@@ -44,7 +44,7 @@ This is due to the fact that these countries/territories have cities in two or m
 
 ## Visualization
 
-Running dashboard_app.py should produce the image shown here, however, with stats relating to when the user scraped the data:
+Running dashboard_app.py should produce a dashboard in your browser that resembles the image below:
 
 <img width="1917" height="905" alt="image" src="https://github.com/user-attachments/assets/c50fafce-ae60-455f-9f32-c12484e7ce65" />
 
