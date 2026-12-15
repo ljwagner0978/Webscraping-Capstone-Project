@@ -6,7 +6,7 @@ project.py contains the webscraping and sql database schema creation code. dashb
 
 ## Relevant website
 
-This project uses the [TIME AND DATE]((https://www.timeanddate.com/weather/)) website.
+This project uses the [TIME AND DATE](https://www.timeanddate.com/weather/) website.
 
 ## Installation
 
@@ -46,7 +46,6 @@ This is due to the fact that these countries/territories have cities in two or m
 
 Running dashboard_app.py should produce the image shown here, however, with stats relating to when the user scraped the data:
 
-![alt text](image.png)
 
 The main purpose of this dashboard is to comprehensively show weather trends by region and to provide weather stats by country for each city.
 
