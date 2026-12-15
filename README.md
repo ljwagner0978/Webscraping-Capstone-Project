@@ -46,6 +46,7 @@ This is due to the fact that these countries/territories have cities in two or m
 
 Running dashboard_app.py should produce the image shown here, however, with stats relating to when the user scraped the data:
 
+<img width="1917" height="905" alt="image" src="https://github.com/user-attachments/assets/c50fafce-ae60-455f-9f32-c12484e7ce65" />
 
 The main purpose of this dashboard is to comprehensively show weather trends by region and to provide weather stats by country for each city.
 
