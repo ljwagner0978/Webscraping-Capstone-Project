@@ -33,13 +33,13 @@ This project uses the [TIME AND DATE](https://www.timeanddate.com/weather/) webs
 Run python project.py, afterwards, run dashboard_app.py
 
 Please note, you will come across this output in the console after running project.py:
-
+```bash
 US Minor Outlying Islands is already in the database.
 Netherlands is already in the database.
 Russia is already in the database.
 Turkey is already in the database.
 Cyprus is already in the database.
-
+```
 This is due to the fact that these countries/territories have cities in two or more different continents, and as such, there is overlap.
 
 ## Visualization
