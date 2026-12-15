@@ -394,7 +394,7 @@ with sqlite3.connect("weather.db") as conn:
         
         # Creating aggregate dataset consisting of all data combined
     
-        df_add_data = pd.concat([africa_data, namerica_data, samerica_data, asia_data, australasia_data, europe_data, worldwide_data], ignore_index=True)
+        df_add_data = pd.concat([africa_data, namerica_data, europe_data, samerica_data, asia_data, australasia_data, worldwide_data], ignore_index=True)
 
         # Populating the "countries" table 
         common_countries = df_add_data[["country_name", "region_name"]].drop_duplicates().reset_index(drop=True)

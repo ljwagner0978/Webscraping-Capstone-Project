@@ -58,7 +58,7 @@ with sqlite3.connect("weather.db") as conn:
     d.metric("Most Common Weather Condition:", f"{result1}", f"{result2} countries total!")
     
     # Obtaining all country names for the selected region for the selectbox below
-    query = ("""SELECT country_name FROM countries WHERE region_id = ?""")
+    query = ("""SELECT country_name FROM countries WHERE region_id = ? ORDER BY country_name ASC""")
     cursor.execute(query, (region_id,))
     results = cursor.fetchall()
     df_country_names= pd.DataFrame(results, columns=['country_name'])
